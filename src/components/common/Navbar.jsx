@@ -2,6 +2,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaShoppingCart } from "react-icons/fa";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../../store/authSlice";
+import { useEffect } from "react";
+import { getCart } from "../../services/cartService";
+import { setCartCount } from "../../store/cartSlice";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -15,7 +18,23 @@ function Navbar() {
 
     navigate("/login");
   };
+  const cartCount = useSelector((state) => state.cart.cartCount);
 
+  useEffect(() => {
+    const loadCartCount = async () => {
+      try {
+        const data = await getCart();
+
+        dispatch(setCartCount(data.cart?.items?.length || 0));
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    if (user?.role === "customer") {
+      loadCartCount();
+    }
+  }, [user, dispatch]);
   return (
     <nav className="bg-white shadow-md">
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -42,8 +61,14 @@ function Navbar() {
 
         {/* Right Side */}
         <div className="flex items-center gap-4">
-          <Link to="/cart">
+          <Link to="/cart" className="relative">
             <FaShoppingCart size={22} />
+
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </Link>
 
           {!user && (

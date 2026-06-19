@@ -18,6 +18,8 @@ function Checkout() {
       const amount = 1000; // Replace later with cart total
 
       const data = await createPaymentOrder(amount);
+      console.log("ENV KEY:", import.meta.env.VITE_RAZORPAY_KEY_ID);
+      console.log("API DATA:", data);
 
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
